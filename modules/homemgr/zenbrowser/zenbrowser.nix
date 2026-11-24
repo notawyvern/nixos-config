@@ -1,9 +1,10 @@
 {
   inputs,
+  config,
   ...
 }:
 {
-  flake.homeModules.zenbrowser = { pkgs, ... }: {
+  flake.homeModules.zenbrowser = { pkgs, lib, ... }: {
     imports = [ inputs.zen-browser.homeModules.default ];
     programs.zen-browser = {
       enable = true;
@@ -37,70 +38,31 @@
           settings."uBlock0@raymondhill.net" = {
             force = true;
             settings = {
-              selectedFilterLists = [
-                # all non-regional filters
-                "ublock-badlists"
-                "ublock-filters"
-                "ublock-badware"
-                "ublock-privacy"
-                "ublock-unbreak"
-                "ublock-quick-fixes"
-                "ublock-experimental"
-                "adguard-generic"
-                "adguard-mobile"
-                "easylist"
-                "adguard-spyware-url"
-                "block-lan"
-                "easyprivacy"
-                "urlhaus-1"
-                "curben-phishing"
-                "adguard-cookies"
-                "ublock-cookies-adguard"
-                "fanboy-cookiemonster"
-                "ublock-cookies-easylist"
-                "adguard-social"
-                "fanboy-social"
-                "fanboy-thirdparty_social"
-                "adguard-popup-overlays"
-                "adguard-mobile-app-banners"
-                "adguard-other-annoyances"
-                "adguard-widgets"
-                "easylist-annoyances"
-                "easylist-chat"
-                "fanboy-ai-suggestions"
-                "easylist-newsletters"
-                "easylist-notifications"
-                "ublock-annoyances"
-                "dpollock-0"
-                "plowe-0"
-                # pt + spa filters
-                "spa-1"
-              ];
+              selectedFilterLists = config.flake.ublock-lists;
             };
           };
         };
-        settings = {
-          # usability
-          "browser.search.suggest.enabled" = true;
-          "browser.urlbar.showSearchSuggestionsFirst" = false; # history before query
-
-          # browser language
-          "intl.locale.requested" = "pt-BR";
-
-          # security
-          "dom.security.https_only_mode" = true;
-          "network.trr.mode" = 2; # dns over https
-
-          # declutter
-          "signon.rememberSignons" = false; # rather bitwarden
-          "identity.fxaccounts.enabled" = false; # no sync in ui
-          "browser.shell.checkDefaultBrowser" = false;
-          "privacy.userContext.enabled" = false;
-          "zen.welcome-screen.seen" = true;
-          "browser.translations.enable" = false;
-          "browser.startup.page" = 1; # don't open previous tabs
-          "extensions.autoDisableScopes" = 0; # auto enable extensions
-        };
+        settings =
+          lib.genAttrs [
+            "browser.urlbar.showSearchSuggestionsFirst" # history before query
+            "signon.rememberSignons" # rather bitwarden
+            "identity.fxaccounts.enabled" # no sync in ui
+            "browser.shell.checkDefaultBrowser"
+            "privacy.userContext.enabled"
+            "browser.translations.enable"
+          ] (_: false)
+          // lib.genAttrs [
+            "browser.search.suggest.enabled"
+            "dom.security.https_only_mode"
+            "zen.welcome-screen.seen"
+          ] (_: true)
+          // {
+            # 0s and 1s are not booleans
+            "intl.locale.requested" = "pt-BR";
+            "network.trr.mode" = 2; # dns over https
+            "browser.startup.page" = 1; # don't open previous tabs
+            "extensions.autoDisableScopes" = 0; # auto enable extensions
+          };
         bookmarks = {
           force = true;
           settings = [
@@ -173,8 +135,8 @@
                   url = "https://www.urlvoid.com/";
                 }
                 {
-                  name = "Wayback Machine";
-                  url = "https://web.archive.org/";
+                  name = "archive.today";
+                  url = "https://archive.ph/";
                 }
                 {
                   name = "YOPmail";
@@ -186,9 +148,8 @@
         };
       };
     };
-    stylix.targets.zen-browser.profileNames = [
+    stylix.targets.zen-browser.profileNames = lib.mkAfter [
       "default"
-      "webapps"
     ];
   };
 }
