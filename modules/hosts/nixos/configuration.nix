@@ -20,24 +20,24 @@
         system.stateVersion = "25.11"; # Did you read the comment?
 
         imports = with self.nixosModules; [
-          # core modules
+          # (core/homemgr) for a full desktop
           hardware-desktop
+          loginmanager
+          homemgr
           audio
           boot
           locale
+          services # no specific file, scattered
           network
-          console
           packagemanager
           users
-          zswap
 
-          # global non-essential
-          loginmanager
-          services
+          # lacking (more) would change nixos,
+          # but the desktop might still work
+          zram
+          kmscon
+          eraseyourdarlings
           stylix
-
-          # home manager
-          crhHomeManager
         ];
       }
     ];

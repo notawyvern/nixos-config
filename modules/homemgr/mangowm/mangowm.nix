@@ -4,7 +4,7 @@
 }:
 
 {
-  flake.homeModules.mangowc =
+  flake.homeModules.mangowm =
     {
       pkgs,
       lib,
@@ -134,10 +134,11 @@
             ];
 
             bind = [
-              # launchers
+              # non-hardcoded exe for zen (zen-beta as
+              # of nov 2026) not to break when stable
               "SUPER,w,spawn,${pkgs.tofi}/bin/tofi-drun"
               "SUPER,t,spawn,${pkgs.foot}/bin/foot"
-              "SUPER,b,spawn,${zen-browser}/bin/zen-beta"
+              "SUPER,b,spawn,${lib.getExe zen-browser}"
               "none,Print,spawn,${pkgs.wayshot}/bin/wayshot -c --encoding jpg"
 
               # power
@@ -207,7 +208,7 @@
             ];
 
             window_rule = [
-              "is_floating:1,app_id:swayimg"
+              "is_floating:1,app_id:imv"
             ];
           };
         autostart_sh = ''
