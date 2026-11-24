@@ -1,24 +1,29 @@
 {
   self,
+  config,
   inputs,
   ...
 }:
-
+let
+  user = config.flake.user;
+in
 {
-  flake.nixosModules.crhHomeManager = {
+  flake.nixosModules.homemgr = {
     imports = [ inputs.home-manager.nixosModules.default ];
 
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;
-      users.crh = {
+      users."${user}" = {
         imports = with self.homeModules; [
           home
-          mangowc
+          mangowm
           mango-core
           cliapps
           guiapps
+          artixgames
           zenbrowser
+          webapps
         ];
       };
     };
@@ -33,8 +38,6 @@
     {
       programs.home-manager.enable = true;
       home = {
-        username = "crh";
-        homeDirectory = "/home/crh";
         # Pinned stateful data for compatibility;
         # doesn't determine version of packages.
         #
@@ -42,19 +45,19 @@
         stateVersion = "25.11"; # Did you read the comment?
       };
 
-      xdg.userDirs = {
+      xdg.userDirs = with config.home; {
         enable = true;
         setSessionVariables = true;
         createDirectories = true;
 
-        desktop = "${config.home.homeDirectory}/Área de Trabalho";
-        documents = "${config.home.homeDirectory}/Documentos";
-        download = "${config.home.homeDirectory}/Downloads";
-        music = "${config.home.homeDirectory}/Música";
-        pictures = "${config.home.homeDirectory}/Imagens";
-        publicShare = "${config.home.homeDirectory}/Público";
-        templates = "${config.home.homeDirectory}/Modelos";
-        videos = "${config.home.homeDirectory}/Vídeos";
+        desktop = "${homeDirectory}/Área de Trabalho";
+        documents = "${homeDirectory}/Documentos";
+        download = "${homeDirectory}/Downloads";
+        music = "${homeDirectory}/Música";
+        pictures = "${homeDirectory}/Imagens";
+        publicShare = "${homeDirectory}/Público";
+        templates = "${homeDirectory}/Modelos";
+        videos = "${homeDirectory}/Vídeos";
         projects = null;
       };
 
@@ -65,7 +68,6 @@
             [
               "htop"
               "vim"
-              "gvim"
               "footclient"
               "foot-server"
               "pcmanfm-qt-desktop-pref"
@@ -75,17 +77,24 @@
               inherit name;
               noDisplay = true;
             });
-        mimeApps = {
-          enable = true;
-          defaultApplications = {
-            "image/jpeg" = "swayimg.desktop";
-            "image/png" = "swayimg.desktop";
+        mimeApps =
+          let
+            handlers =
+              lib.genAttrs [
+                "image/jpeg"
+                "image/png"
+              ] (_: "imv-dir.desktop")
+              // lib.genAttrs [
+                "application/x-code-workspace"
+                "text/plain"
+                "inode/directory"
+              ] (_: "gvim.desktop");
+          in
+          {
+            enable = true;
+            defaultApplications = handlers;
+            associations.added = handlers;
           };
-          associations.added = {
-            "image/jpeg" = "swayimg.desktop";
-            "image/png" = "swayimg.desktop";
-          };
-        };
       };
     };
 

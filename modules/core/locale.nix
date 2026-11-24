@@ -1,3 +1,4 @@
+{ config, ... }:
 {
   flake.nixosModules.locale = { lib, ... }: {
     time.timeZone = "America/Sao_Paulo";
@@ -17,6 +18,6 @@
       "LC_TIME"
     ] (_: "pt_BR.UTF-8");
 
-    services.xserver.xkb.layout = "br";
+    services.xserver.xkb.layout = config.flake.keyboard-layout;
   };
 }
