@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ inputs, config, ... }:
+let
+  user = config.flake.user;
+in
 {
   flake.nixosModules.loginmanager =
     { config, pkgs, ... }:
@@ -10,18 +13,12 @@
       color = config.lib.stylix.colors.withHashtag;
     in
     {
-
-      imports = with inputs; [
-        noctalia-greeter.nixosModules.default
-      ];
-
       services.displayManager = {
         sessionPackages = [ pkgs-unstable.mango ];
         noctalia-greeter = {
           enable = true;
-          package = pkgs-unstable.noctalia-greeter;
           settings = {
-            user.default = "crh";
+            user.default = "${user}";
             appearance = {
               scheme = "Synced";
               scheme_selector_position = "hidden";

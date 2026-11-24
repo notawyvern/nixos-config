@@ -19,6 +19,7 @@
     let
       system = pkgs.stdenv.hostPlatform.system;
       pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
+      opentubex = inputs.opentubex.packages.${system}.opentubex;
     in
     {
       # non-configured apps
@@ -31,8 +32,6 @@
           p7zip # archiver's file extensions
 
           # desktop utils
-          featherpad
-          qpdfview
           qalculate-qt
           lxqt.qps
 
@@ -41,13 +40,8 @@
           mpc-qt
         ])
         ++ [
-          (inputs.wrappers.lib.wrapPackage {
-            inherit pkgs;
-            package = pkgs-unstable.photocraft;
-
-            # for photocraft's file chooser
-            runtimeInputs = [ pkgs.zenity ];
-          })
+          opentubex
+          pkgs-unstable.photocraft
         ];
 
       # configured apps
@@ -65,20 +59,6 @@
               General.flags = "ExitOnClose, SavePos, infobar, cpubar, loadgraph, loadicon, selectpids, tree, hostname, service";
             };
           };
-          featherpad = {
-            target = "featherpad/fp.conf";
-            force = true;
-            source = toml.generate "fp.conf" {
-              text.darkColorScheme = config.stylix.polarity == "dark";
-            };
-          };
-          qpdfview = {
-            target = "qpdfview/qpdfview.conf";
-            force = true;
-            source = toml.generate "qpdfview.conf" {
-              mainWindow.restorePerFileSettings = true;
-            };
-          };
           pcmanfm-qt = {
             target = "pcmanfm-qt/default/settings.conf";
             force = true;
@@ -91,49 +71,26 @@
           };
         };
 
-      programs.foot = {
+      programs.sioyek = {
         enable = true;
-        settings.main.shell = "${pkgs.fish}/bin/fish";
-      };
-
-      programs.swayimg = {
-        enable = true;
-        settings = {
-          "keys.viewer" = {
-            h = "prev_file";
-            l = "next_file";
-          };
-          general = {
-            mode = "viewer";
-            size = "900,700";
-          };
-          list.all = "yes";
+        config = {
+          should_load_tutorial_when_no_other_file = "0";
         };
       };
 
-      programs.freetube = {
+      programs.imv = {
         enable = true;
-        package = pkgs-unstable.freetube; # faster fixes for breakages
-        settings =
-          lib.genAttrs [
-            "hideHeaderLogo"
-            "hideLiveChat"
-            "hidePopularVideos"
-            "hideRecommendedVideos"
-            "hideSubscriptionsShorts"
-            "hideChannelShorts"
-            "hideTrendingVideos"
-            "useDeArrowTitles"
-            "useDeArrowThumbnails"
-            "useRssFeeds"
-            "useSponsorBlock"
-          ] (_: true)
-          // lib.genAttrs [
-            "autoplayVideos"
-            "checkForUpdates"
-            "checkForBlogPosts"
-            "playNextVideo"
-          ] (_: false);
+        settings.binds = {
+          # unlinke for aliases,
+          # these aren't default
+          n = "next";
+          p = "prev";
+        };
+      };
+
+      programs.foot = {
+        enable = true;
+        settings.main.shell = "${pkgs.fish}/bin/fish";
       };
 
       programs.vscodium = {

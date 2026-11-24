@@ -4,7 +4,7 @@
 }:
 
 let
-  wrappers = inputs.wrappers;
+  wrapPackage = inputs.wrappers.lib.wrapPackage;
 in
 {
   flake.homeModules.mango-core =
@@ -14,29 +14,35 @@ in
       ...
     }:
     let
-      wlsunset = wrappers.lib.wrapPackage {
-        inherit pkgs;
-        package = pkgs.wlsunset;
-        binName = "wlsunset-wrapper";
-        flags = {
-          "-S" = "5:00";
-          "-s" = "18:00";
-          "-T" = "6500";
-          "-t" = "2800";
+      packages = lib.mapAttrs (_: attrs: wrapPackage (attrs // { inherit pkgs; })) {
+        wlsunset = {
+          package = pkgs.wlsunset;
+          flags = {
+            "-S" = "5:00";
+            "-s" = "18:00";
+            "-T" = "6500";
+            "-t" = "2800";
+          };
+        };
+
+        swaybg = {
+          package = pkgs.swaybg;
+          flags."-i" = "${inputs.wallpaper}";
         };
       };
     in
     {
-      options.mango-core.wlsunset = lib.mkOption {
-        type = lib.types.package;
-        readOnly = true;
-      };
+      options.mango-core = lib.mapAttrs (
+        _: _:
+        lib.mkOption {
+          type = lib.types.package;
+          readOnly = true;
+        }
+      ) packages;
 
       config = {
-        mango-core.wlsunset = wlsunset;
-        home.packages = lib.mkAfter [
-          wlsunset
-        ];
+        mango-core = packages;
+        home.packages = lib.mkAfter (lib.attrValues packages);
 
         # menu to run programs
         programs.tofi = {
@@ -69,7 +75,7 @@ in
             position = "top";
             margin = "9 9 0 9";
 
-            modules-left = [ "ext/workspaces" ];
+            modules-left = [ "mango/workspaces" ];
             modules-center = [ "clock" ];
             modules-right = [
               "battery"
@@ -77,7 +83,10 @@ in
               "wireplumber"
             ];
 
-            "ext/workspaces".on-click = "activate";
+            "mango/workspaces" = {
+              on-click = "activate";
+              hide-empty = true;
+            };
 
             clock = {
               format = "{:%d/%m/%Y, %H:%M}h";

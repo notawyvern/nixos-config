@@ -3,7 +3,7 @@
   ...
 }:
 {
-  flake.homeModules.guiapps =
+  flake.homeModules.artixgames =
     {
       pkgs,
       lib,
@@ -39,8 +39,6 @@
         inherit pkgs;
         package = pkgs.tofi;
         exePath = "${pkgs.tofi}/bin/tofi-drun";
-        binName = "artixgames-tofi";
-
         env = {
           # use previously symliked drun sources,
           # not the default desktop files.
@@ -52,7 +50,7 @@
     {
       xdg.desktopEntries.artixgames = {
         name = "Artix Games";
-        exec = "${artixgames-tofi}/bin/artixgames-tofi";
+        exec = "${lib.getExe artixgames-tofi}";
       };
     };
 }
