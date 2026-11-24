@@ -1,20 +1,20 @@
 {
   inputs,
+  config,
   ...
 }:
-
+let
+  keyboard-layout = config.flake.keyboard-layout;
+in
 {
-  flake.homeModules.mangowc =
+  flake.homeModules.mangowm =
     {
       pkgs,
       lib,
       config,
-      osConfig,
       ...
     }:
     let
-      # layout value is "us" if unset, so mango won't depend on it.
-      xserver-xkb-layout = osConfig.services.xserver.xkb.layout;
       system = pkgs.stdenv.hostPlatform.system;
       pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
       zen-browser = inputs.zen-browser.packages.${system}.default;
@@ -101,7 +101,7 @@
             # keyboard
             repeat_rate = 25;
             repeat_delay = 600;
-            xkb_rules_layout = "${xserver-xkb-layout}";
+            xkb_rules_layout = keyboard-layout; # defaults to "us" if unset.
 
             # Appearance
             gap_inner_horizontal = 9;
@@ -134,10 +134,11 @@
             ];
 
             bind = [
-              # launchers
+              # non-hardcoded exe for zen (zen-beta as
+              # of nov 2026) not to break when stable
               "SUPER,w,spawn,${pkgs.tofi}/bin/tofi-drun"
               "SUPER,t,spawn,${pkgs.foot}/bin/foot"
-              "SUPER,b,spawn,${zen-browser}/bin/zen-beta"
+              "SUPER,b,spawn,${lib.getExe zen-browser}"
               "none,Print,spawn,${pkgs.wayshot}/bin/wayshot -c --encoding jpg"
 
               # power
@@ -207,7 +208,7 @@
             ];
 
             window_rule = [
-              "is_floating:1,app_id:swayimg"
+              "is_floating:1,app_id:imv"
             ];
           };
         autostart_sh = ''

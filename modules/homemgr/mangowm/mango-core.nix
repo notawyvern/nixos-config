@@ -69,7 +69,7 @@ in
             position = "top";
             margin = "9 9 0 9";
 
-            modules-left = [ "ext/workspaces" ];
+            modules-left = [ "mango/workspaces" ];
             modules-center = [ "clock" ];
             modules-right = [
               "battery"
@@ -77,7 +77,10 @@ in
               "wireplumber"
             ];
 
-            "ext/workspaces".on-click = "activate";
+            "mango/workspaces" = {
+              on-click = "activate";
+              hide-empty = true;
+            };
 
             clock = {
               format = "{:%d/%m/%Y, %H:%M}h";
