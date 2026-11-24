@@ -5,7 +5,7 @@
 }:
 
 {
-  flake.nixosModules.crhHomeManager = {
+  flake.nixosModules.homemgr = {
     imports = [ inputs.home-manager.nixosModules.default ];
 
     home-manager = {
@@ -14,11 +14,13 @@
       users.crh = {
         imports = with self.homeModules; [
           home
-          mangowc
+          mangowm
           mango-core
           cliapps
           guiapps
+          artixgames
           zenbrowser
+          webapps
         ];
       };
     };
@@ -65,7 +67,6 @@
             [
               "htop"
               "vim"
-              "gvim"
               "footclient"
               "foot-server"
               "pcmanfm-qt-desktop-pref"
@@ -75,17 +76,24 @@
               inherit name;
               noDisplay = true;
             });
-        mimeApps = {
-          enable = true;
-          defaultApplications = {
-            "image/jpeg" = "swayimg.desktop";
-            "image/png" = "swayimg.desktop";
+        mimeApps =
+          let
+            handlers =
+              lib.genAttrs [
+                "image/jpeg"
+                "image/png"
+              ] (_: "imv-dir.desktop")
+              // lib.genAttrs [
+                "application/x-code-workspace"
+                "text/plain"
+                "inode/directory"
+              ] (_: "gvim.desktop");
+          in
+          {
+            enable = true;
+            defaultApplications = handlers;
+            associations.added = handlers;
           };
-          associations.added = {
-            "image/jpeg" = "swayimg.desktop";
-            "image/png" = "swayimg.desktop";
-          };
-        };
       };
     };
 

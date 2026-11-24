@@ -2,7 +2,18 @@
 
 set -euo pipefail
 
-# Require root privileges.
+export NIX_CONFIG="experimental-features = nix-command flakes"
+NIXPKGS_REV="github:nixos/nixpkgs/9e7e5583164224942f8c9f0a68f3d4fd0be0866f"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DISKO_CONF="$SCRIPT_DIR/modules/hosts/nixos/_disko.nix"
+
+# check uefi setup mode
+if ! nix run "$NIXPKGS_REV#sbctl" -- status | grep -qE '^Setup Mode:.*Enabled([[:space:]]|$)'; then
+    echo "ERROR: System is not in UEFI Setup Mode." >&2
+    exit 1
+fi
+
+# check root privileges
 if [[ $EUID -ne 0 ]]; then
     echo "ERROR: This script requires root privileges." >&2
     exit 1
@@ -10,9 +21,6 @@ fi
 
 echo "NixOS Installation"
 echo "=================="
-
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-DISKO_CONF="$SCRIPT_DIR/modules/hosts/nixos/_disko.nix"
 
 echo
 echo "Available disk devices:"
@@ -26,8 +34,7 @@ read -rp "Continue? (y/N) " -n 1 -r
 echo
 [[ "$REPLY" =~ ^[Yy]$ ]] || exit 1
 
-# Partition, format, and mount the target system using Disko.
-export NIX_CONFIG="experimental-features = nix-command flakes"
+# partition, format, and mount the target system
 nix run github:nix-community/disko/v1.13.0 -- \
     --yes-wipe-all-disks \
     --argstr drive "$DISK" \
@@ -49,14 +56,13 @@ cp -r \
     "$SCRIPT_DIR/modules" \
     /mnt/etc/nixos/
 
-
 # Configure Secure Boot and install the bootloader.
 nixos-enter <<CHROOT_EOF
 set -euo pipefail
 
 # Create and enroll Secure Boot keys.
-nix run nixpkgs#sbctl -- create-keys
-nix run nixpkgs#sbctl -- enroll-keys -m -f
+nix run $NIXPKGS_REV#sbctl -- create-keys
+nix run $NIXPKGS_REV#sbctl -- enroll-keys -m -f
 
 # Install Limine.
 NH_OS_FLAKE=/etc/nixos 

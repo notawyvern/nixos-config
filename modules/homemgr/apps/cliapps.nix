@@ -5,6 +5,7 @@
       programs.fastfetch = {
         enable = true;
         settings = {
+          display.disableLinewrap = true;
           modules = [
             "title"
             "separator"
