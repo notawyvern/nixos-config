@@ -35,9 +35,9 @@
 
           # lacking (more) would change nixos,
           # but the desktop might still work
+          preservation
           zram
           kmscon
-          eyd
           stylix
         ];
       }

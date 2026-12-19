@@ -6,7 +6,7 @@
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
-    eyd.url = "github:misuzu/eyd/v0.3.1";
+    preservation.url = "github:nix-community/preservation";
 
     wrappers.url = "github:lassulus/wrappers";
 
